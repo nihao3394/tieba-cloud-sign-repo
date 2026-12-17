@@ -1,0 +1,10 @@
+*.bak
+*.dbg
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+config.php
+source/cache/*
+!source/cache/.gitkeep
