@@ -704,6 +704,15 @@ msg('<meta http-equiv="refresh" content="0; url=setting.php?mod=updatefid&step='
             }
             @option::uset($value, $i['post'][$value]);
         }
+        // 选中 Gravatar / 贴吧头像后立即刷新缓存，并同步计划任务的上次执行时间
+        if ($faceImgSelected) {
+            if ($faceImg == 1) {
+                sync_user_tieba_avatars(UID);
+            } else {
+                gravatar(EMAIL, 140, '', 'g', 'secure', true);
+            }
+            $m->query("UPDATE `" . DB_PREFIX . "cron` SET `lastdo` = '" . time() . "' WHERE `name` = 'avatar_sync'");
+        }
         doAction('set_save2');
         Redirect('index.php?mod=set&ok');
 

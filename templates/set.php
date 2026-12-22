@@ -47,7 +47,14 @@ function addset($name, $type, $x, $other = '', $text = '')
                                                               } ?>> 使用贴吧头像<br/>
                 <input type="text" name="face_url" id="face_url_input" value="<?php echo htmlspecialchars($faceUrlVal, ENT_QUOTES, 'UTF-8'); ?>" placeholder="在此输入您自定义头像的url" class="form-control">
                 <small class="help-block">提示：三者只能生效一个；输入 URL 或选择文件会取消上方选项，必须为图片直链</small>
-                <input type="file" name="avatar_file" id="avatar_file_input" accept="image/*" class="form-control" style="margin-top:8px;">
+                <input type="file" name="avatar_file" id="avatar_file_input" accept="image/*" style="margin-top:8px;">
+                <small class="help-block" id="avatar_file_name"><?php
+                    $curCustom = '';
+                    if (strpos($faceUrlVal, '/source/avatars/custom/') === 0) {
+                        $curCustom = basename(parse_url($faceUrlVal, PHP_URL_PATH));
+                    }
+                    echo $curCustom !== '' ? '当前已上传：' . htmlspecialchars($curCustom, ENT_QUOTES, 'UTF-8') : '未选择文件';
+                ?></small>
             </td>
         </tr>
         <tr>
@@ -64,10 +71,14 @@ function addset($name, $type, $x, $other = '', $text = '')
     var radios = document.querySelectorAll('input[name="face_img"]');
     var url = document.getElementById('face_url_input');
     var file = document.getElementById('avatar_file_input');
+    var fileName = document.getElementById('avatar_file_name');
     function clearUrl() {
         url.value = '';
         if (file) {
             file.value = '';
+        }
+        if (fileName) {
+            fileName.textContent = '未选择文件';
         }
     }
     for (var i = 0; i < radios.length; i++) {
@@ -83,9 +94,14 @@ function addset($name, $type, $x, $other = '', $text = '')
     if (file) {
         file.addEventListener('change', function () {
             if (file.files && file.files.length) {
+                if (fileName) {
+                    fileName.textContent = '已选择：' + file.files[0].name + '（保存后按用户 ID 重命名）';
+                }
                 for (var k = 0; k < radios.length; k++) {
                     radios[k].checked = false;
                 }
+            } else if (fileName) {
+                fileName.textContent = '未选择文件';
             }
         });
     }

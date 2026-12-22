@@ -161,7 +161,7 @@ function getUserInfo($id, $isBaiduId = true)
  * http://en.gravatar.com/site/implement/images/
  * @return bool|string
  */
-function gravatar($email, $s = 140, $d = '', $g = 'g', $site = 'secure')
+function gravatar($email, $s = 140, $d = '', $g = 'g', $site = 'secure', $force = false)
 {
 
     // Gravatar 规范：先去首尾空格并转小写，再计算哈希
@@ -169,7 +169,7 @@ function gravatar($email, $s = 140, $d = '', $g = 'g', $site = 'secure')
     if ($site != 'secure') {
         return "//{$site}.gravatar.com/avatar/$hash?s=$s&r=$g";
     }
-    return avatar_cache_gravatar($hash, $s, $d, $g);
+    return avatar_cache_gravatar($hash, $s, $d, $g, $force);
 }
 
 /**
@@ -250,7 +250,7 @@ function avatar_cache_find($dir, $key)
  * @param string $g 分级
  * @return string
  */
-function avatar_cache_gravatar($hash, $s, $d, $g)
+function avatar_cache_gravatar($hash, $s, $d, $g, $force = false)
 {
 
     $key = md5($hash . '|' . $s . '|' . $d . '|' . $g);
@@ -263,12 +263,12 @@ function avatar_cache_gravatar($hash, $s, $d, $g)
     }
 
     $cached = avatar_cache_find($dir, $key);
-    if ($cached && time() - filemtime($cached) < 7 * 86400) {
+    if (!$force && $cached && time() - filemtime($cached) < 7 * 86400) {
         return $rel . '/' . basename($cached) . '?v=' . filemtime($cached);
     }
 
     $fail = $dir . '/' . $key . '.fail';
-    if (is_file($fail) && time() - filemtime($fail) < 600) {
+    if (!$force && is_file($fail) && time() - filemtime($fail) < 600) {
         return $cached ? $rel . '/' . basename($cached) . '?v=' . filemtime($cached) : $default;
     }
 
@@ -413,6 +413,28 @@ function sync_all_tieba_avatars()
             }
         }
         if ($portrait !== '' && sync_tieba_avatar($row['id'], $row['bduss'], $row['stoken'], $portrait)) {
+            $ok++;
+        } else {
+            $fail++;
+        }
+    }
+    return array('ok' => $ok, 'fail' => $fail);
+}
+
+/**
+ * 同步指定用户的全部绑定账号头像缓存
+ * @param int $uid
+ * @return array ok/fail
+ */
+function sync_user_tieba_avatars($uid)
+{
+
+    global $m;
+    $ok = 0;
+    $fail = 0;
+    $q = $m->query("SELECT `id`,`bduss`,`stoken`,`portrait` FROM `" . DB_PREFIX . "baiduid` WHERE `uid` = " . intval($uid) . " ORDER BY `id` ASC");
+    while ($row = $m->fetch_array($q)) {
+        if ($row['portrait'] !== '' && sync_tieba_avatar($row['id'], $row['bduss'], $row['stoken'], $row['portrait'])) {
             $ok++;
         } else {
             $fail++;

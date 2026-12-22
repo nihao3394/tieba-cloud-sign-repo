@@ -33,6 +33,7 @@ CREATE TABLE `{VAR-PREFIX}cron` (
 
 INSERT INTO `{VAR-PREFIX}cron` VALUES ('system_sign', '0', 'lib/cron_system_sign.php', '0', '每天对所有贴吧进行签到\r\n忽略或卸载此任务会导致停止签到', '0', '0', '');
 INSERT INTO `{VAR-PREFIX}cron` VALUES ('system_sign_retry', '1', 'lib/cron_system_sign_retry.php', '0', '对所有签到失败的贴吧进行复签\r\n忽略或卸载此任务会导致停止复签', '0', '0', '');
+INSERT INTO `{VAR-PREFIX}cron` VALUES ('avatar_sync', '2', 'cron_avatar_sync.php', '0', '定时同步贴吧头像缓存\r\n建议执行间隔 1799 秒', '1799', '0', '');
 
 
 
