@@ -8,3 +8,4 @@ Thumbs.db
 config.php
 source/cache/*
 !source/cache/.gitkeep
+weirdoga_dscomment

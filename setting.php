@@ -129,7 +129,7 @@ switch (SYSTEM_PAGE) {
             @option::set('ann', $sou['ann']);
             @option::set('enable_reg', $sou['enable_reg']);
             isset($sou['captcha']) and @option::set('captcha', $sou['captcha']);
-            @option::set('yr_reg', $sou['yr_reg']);
+            if (!empty($sou['yr_reg'])) { @option::set('yr_reg', $sou['yr_reg']); }
             @option::set('stop_reg', $sou['stop_reg']);
             @option::set('icp', $sou['icp']);
             @option::set('bbs_us', $sou['bbs_us']);
