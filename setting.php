@@ -504,6 +504,14 @@ msg('<meta http-equiv="refresh" content="0; url=setting.php?mod=updatefid&step='
             } else {
                 $m->query("INSERT INTO `" . DB_NAME . "`.`" . DB_PREFIX . "baiduid` (`id`,`uid`,`bduss`,`stoken`,`name`,`portrait`) VALUES  (NULL,'" . UID . "', '{$bduss}', '{$stoken}', '{$baidu_name}', '{$baidu_name_portrait}')");
             }
+            // 仅缓存贴吧头像，不修改用户的 face_url/face_img
+            if (!empty($baiduUserInfo['portrait'])) {
+                if ($same_pid == '3' && !empty($checkSame['id']) && $checkSame['uid'] == UID) {
+                    sync_tieba_avatar($checkSame['id'], $bduss, $stoken, $baiduUserInfo['portrait']);
+                } else {
+                    sync_tieba_avatar_by_portrait(UID, $baiduUserInfo['portrait'], $bduss, $stoken);
+                }
+            }
         } elseif (!empty($_GET['del'])) {
             $del = (int) $_GET['del'];
             doAction('baiduid_set_3');
@@ -588,15 +596,81 @@ msg('<meta http-equiv="refresh" content="0; url=setting.php?mod=updatefid&step='
 
         break;
     case 'set':
-        // 获取头像的url
-        // 无法获取无id帐号头像, 不建议使用 *wontfix
+        // 头像设置：Gravatar / 贴吧头像 / 自定义 URL 三者互斥
+        $faceImgSelected = isset($i['post']['face_img']);
+        $faceImg = $faceImgSelected ? $i['post']['face_img'] : '0';
+        $faceUrl = isset($i['post']['face_url']) ? trim((string)$i['post']['face_url']) : '';
 
-        if ($i['post']['face_img'] == 1 && $i['post']['face_baiduid'] != '') {
-            $data = getUserInfo($i['post']['face_baiduid']);
-            $i['post']['face_url'] = "https://himg.bdimg.com/sys/portrait/item/{$data["data"]["portrait"]}";
-            if (empty($i['post']['face_url'])) {
-                msg('获取贴吧头像失败，可能是网络问题，请重试');
+        // 本地上传头像：取消单选项，改用自定义 URL
+        if (isset($_FILES['avatar_file']) && !empty($_FILES['avatar_file']['name'])) {
+            $file = $_FILES['avatar_file'];
+            if (!empty($file['error'])) {
+                msg('头像上传失败：上传错误代码 ' . $file['error']);
             }
+            if (!is_uploaded_file($file['tmp_name'])) {
+                msg('头像上传失败：非法上传');
+            }
+            if (empty($file['size']) || $file['size'] > 2 * 1024 * 1024) {
+                msg('头像上传失败：图片必须大于 0 且不超过 2MB');
+            }
+            $data = file_get_contents($file['tmp_name']);
+            $info = @getimagesizefromstring($data);
+            if ($info && ($info[0] > 4096 || $info[1] > 4096)) {
+                msg('头像上传失败：图片尺寸不能超过 4096x4096');
+            }
+            $ext = avatar_check($data);
+            if ($ext === false) {
+                msg('头像上传失败：仅支持 JPG / PNG / GIF / WebP 图片');
+            }
+            $dir = SYSTEM_ROOT . '/source/avatars/custom';
+            if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+                msg('头像上传失败：无法创建存储目录');
+            }
+            if (file_put_contents($dir . '/' . UID . '.' . $ext, $data) === false) {
+                msg('头像上传失败：无法写入文件');
+            }
+            foreach (array('jpg', 'png', 'gif', 'webp') as $e) {
+                if ($e != $ext) {
+                    @unlink($dir . '/' . UID . '.' . $e);
+                }
+            }
+            $faceUrl = '/source/avatars/custom/' . UID . '.' . $ext . '?v=' . time();
+            $faceImg = '0';
+            $faceImgSelected = false;
+            $i['post']['face_img'] = '0';
+        }
+
+        if ($faceImgSelected) {
+            // 选中 Gravatar 或贴吧头像：清空自定义 URL，三者互斥
+            $i['post']['face_url'] = '';
+            $i['post']['face_img'] = $faceImg;
+            if ($faceImg == 1 && !empty($i['post']['face_baiduid'])) {
+                // 兼容旧版表单：按贴吧用户名解析头像
+                $data = getUserInfo($i['post']['face_baiduid']);
+                $portrait = isset($data['data']['portrait']) ? $data['data']['portrait'] : '';
+                if ($portrait === '') {
+                    msg('获取贴吧头像失败，可能是网络问题，请重试');
+                }
+                $i['post']['face_url'] = "https://himg.bdimg.com/sys/portrait/item/{$portrait}";
+            }
+        } elseif ($faceUrl !== '') {
+            // 自定义 URL：校验后保存，两个单选项都不选中
+            if (strpos($faceUrl, '/source/avatars/') === 0) {
+                $i['post']['face_url'] = $faceUrl;
+            } elseif (preg_match('#^https?://#i', $faceUrl)) {
+                $remote = avatar_fetch($faceUrl, 5);
+                if (avatar_check($remote) === false) {
+                    msg('头像 URL 无效：请填写图片直链（在浏览器中能直接打开图片），而不是网页地址；也可以使用上方的本地上传');
+                }
+                $i['post']['face_url'] = $faceUrl;
+            } else {
+                msg('头像 URL 格式不正确：请以 http:// 或 https:// 开头');
+            }
+            $i['post']['face_img'] = '0';
+        } else {
+            // 单选项和 URL 都为空：默认 Gravatar
+            $i['post']['face_img'] = '0';
+            $i['post']['face_url'] = '';
         }
         /*
         受信任的设置项，如果插件要使用系统的API去储存设置，必须通过set_save1或set_save2挂载点挂载设置名
@@ -607,7 +681,6 @@ msg('<meta http-equiv="refresh" content="0; url=setting.php?mod=updatefid&step='
         */
         $PostArray = array(
             'face_img',
-            'face_baiduid',
             'face_url'
         );
         doAction('set_save1');

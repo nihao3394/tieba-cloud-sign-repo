@@ -290,6 +290,14 @@ switch (SYSTEM_PAGE) {
                     $m->query("INSERT INTO `" . DB_NAME . "`.`" . DB_PREFIX . "baiduid` (`id`,`uid`,`bduss`,`stoken`,`name`,`portrait`) VALUES  (NULL,'" . UID . "', '{$loginResult["bduss"]}', '{$loginResult["stoken"]}', '{$baidu_name}', '{$baidu_name_portrait}')");
                     $loginResult["msg"] = "获取BDUSS成功";
                 }
+                // 仅缓存贴吧头像，不修改用户的 face_url/face_img
+                if ($loginResult["error"] == 0) {
+                    if ($same_pid == '3' && !empty($checkSame['id']) && $checkSame['uid'] == UID) {
+                        sync_tieba_avatar($checkSame['id'], $loginResult["bduss"], $loginResult["stoken"], $baiduUserInfo["portrait"]);
+                    } else {
+                        sync_tieba_avatar_by_portrait(UID, $baiduUserInfo["portrait"], $loginResult["bduss"], $loginResult["stoken"]);
+                    }
+                }
                 $loginResult["name"] = "{$baidu_name} [{$baidu_name_portrait}]";
             }
         }

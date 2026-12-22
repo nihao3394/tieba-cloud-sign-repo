@@ -161,15 +161,264 @@ function getUserInfo($id, $isBaiduId = true)
  * http://en.gravatar.com/site/implement/images/
  * @return bool|string
  */
-function gravatar($email, $s = 140, $d = 'mm', $g = 'g', $site = 'secure')
+function gravatar($email, $s = 140, $d = '', $g = 'g', $site = 'secure')
 {
 
-    $hash = md5($email);
-    if ($site == 'secure') {
-        return "https://cravatar.cn/avatar/$hash?s=$s&r=$g";
-    } else {
+    // Gravatar 规范：先去首尾空格并转小写，再计算哈希
+    $hash = md5(strtolower(trim((string)$email)));
+    if ($site != 'secure') {
         return "//{$site}.gravatar.com/avatar/$hash?s=$s&r=$g";
     }
+    return avatar_cache_gravatar($hash, $s, $d, $g);
+}
+
+/**
+ * 抓取远程图片
+ * @param string $url
+ * @param int $timeout 超时（秒）
+ * @return string|false
+ */
+function avatar_fetch($url, $timeout = 5)
+{
+
+    $c = new wcurl($url);
+    $c->setTimeOut($timeout * 1000);
+    $data = $c->get();
+    $code = $c->getInfo(CURLINFO_HTTP_CODE);
+    $c->close();
+    if ($code != 200 || !is_string($data) || $data === '') {
+        return false;
+    }
+    return $data;
+}
+
+/**
+ * 校验图片数据
+ * @param string $data
+ * @return string|false 合法时返回扩展名
+ */
+function avatar_check($data)
+{
+
+    if (!is_string($data) || $data === '') {
+        return false;
+    }
+    $info = @getimagesizefromstring($data);
+    if (!$info || empty($info['mime'])) {
+        return false;
+    }
+    $map = array(
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/gif'  => 'gif',
+        'image/webp' => 'webp'
+    );
+    if (!isset($map[$info['mime']])) {
+        return false;
+    }
+    // 必须能被 GD 真正解码，挡住内容损坏的图片
+    $im = @imagecreatefromstring($data);
+    if (!$im) {
+        return false;
+    }
+    imagedestroy($im);
+    return $map[$info['mime']];
+}
+
+/**
+ * 查找缓存文件
+ * @param string $dir
+ * @param string $key
+ * @return string|false
+ */
+function avatar_cache_find($dir, $key)
+{
+
+    foreach (array('jpg', 'png', 'gif', 'webp') as $ext) {
+        if (is_file($dir . '/' . $key . '.' . $ext)) {
+            return $dir . '/' . $key . '.' . $ext;
+        }
+    }
+    return false;
+}
+
+/**
+ * Gravatar 本地缓存
+ * @param string $hash md5(email)
+ * @param int $s 尺寸
+ * @param string $d 默认图
+ * @param string $g 分级
+ * @return string
+ */
+function avatar_cache_gravatar($hash, $s, $d, $g)
+{
+
+    $key = md5($hash . '|' . $s . '|' . $d . '|' . $g);
+    $dir = SYSTEM_ROOT . '/source/cache/gravatar';
+    $rel = '/source/cache/gravatar';
+    $default = '/source/img/default-avatar.png';
+
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+
+    $cached = avatar_cache_find($dir, $key);
+    if ($cached && time() - filemtime($cached) < 7 * 86400) {
+        return $rel . '/' . basename($cached) . '?v=' . filemtime($cached);
+    }
+
+    $fail = $dir . '/' . $key . '.fail';
+    if (is_file($fail) && time() - filemtime($fail) < 600) {
+        return $cached ? $rel . '/' . basename($cached) . '?v=' . filemtime($cached) : $default;
+    }
+
+    // $d 为空时不传 d 参数，使用 Gravatar 自带的默认图
+    $query = "s={$s}&r={$g}" . ($d !== '' ? "&d={$d}" : '');
+    $sources = array(
+        "https://gravatar.com/avatar/{$hash}?{$query}",
+        "https://cravatar.com/avatar/{$hash}?{$query}"
+    );
+
+    foreach ($sources as $url) {
+        $data = avatar_fetch($url, 3);
+        $ext = avatar_check($data);
+        if ($ext === false) {
+            continue;
+        }
+        $tmp = $dir . '/.' . $key . '.' . getmypid() . '.tmp';
+        if (file_put_contents($tmp, $data) === false || !@rename($tmp, $dir . '/' . $key . '.' . $ext)) {
+            @unlink($tmp);
+            continue;
+        }
+        foreach (array('jpg', 'png', 'gif', 'webp') as $e) {
+            if ($e != $ext) {
+                @unlink($dir . '/' . $key . '.' . $e);
+            }
+        }
+        @unlink($fail);
+        return $rel . '/' . $key . '.' . $ext . '?v=' . filemtime($dir . '/' . $key . '.' . $ext);
+    }
+
+    @touch($fail);
+    return $cached ? $rel . '/' . basename($cached) . '?v=' . filemtime($cached) : $default;
+}
+
+/**
+ * 当前用户最近绑定账号的本地贴吧头像
+ * @return string
+ */
+function get_tieba_avatar_url()
+{
+
+    global $m;
+    if (!defined('UID')) {
+        return '';
+    }
+    $row = $m->once_fetch_array("SELECT `id` FROM `" . DB_PREFIX . "baiduid` WHERE `uid` = " . intval(UID) . " ORDER BY `id` DESC LIMIT 1");
+    if (empty($row['id'])) {
+        return '';
+    }
+    $file = avatar_cache_find(SYSTEM_ROOT . '/source/avatars', $row['id']);
+    if (!$file) {
+        return '';
+    }
+    return '/source/avatars/' . basename($file) . '?v=' . substr(md5_file($file), 0, 8);
+}
+
+/**
+ * 同步单个绑定账号的贴吧头像到本地缓存（不改动用户的头像设置）
+ * @param int $pid tc_baiduid.id
+ * @param string $bduss
+ * @param string $stoken
+ * @param string $portrait
+ * @return bool
+ */
+function sync_tieba_avatar($pid, $bduss = '', $stoken = '', $portrait = '')
+{
+
+    $pid = (int)$pid;
+    $portrait = str_replace(array("\r", "\n"), '', (string)$portrait);
+    if ($pid <= 0 || $portrait === '') {
+        return false;
+    }
+    $data = avatar_fetch('https://himg.bdimg.com/sys/portrait/item/' . rawurlencode($portrait), 3);
+    $ext = avatar_check($data);
+    if ($ext === false) {
+        return false;
+    }
+    $dir = SYSTEM_ROOT . '/source/avatars';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $hash = md5($data);
+    $file = $dir . '/' . $pid . '.' . $ext;
+    if (is_file($file) && md5_file($file) === $hash) {
+        return true;
+    }
+    $tmp = $dir . '/.' . $pid . '.' . getmypid() . '.tmp';
+    if (file_put_contents($tmp, $data) === false || !@rename($tmp, $file)) {
+        @unlink($tmp);
+        return false;
+    }
+    foreach (array('jpg', 'png', 'gif', 'webp') as $e) {
+        if ($e != $ext) {
+            @unlink($dir . '/' . $pid . '.' . $e);
+        }
+    }
+    return true;
+}
+
+/**
+ * 绑定成功后同步该账号的贴吧头像（仅缓存，不修改 face_url/face_img）
+ * @param int $uid
+ * @param string $portrait
+ * @param string $bduss
+ * @param string $stoken
+ * @return bool
+ */
+function sync_tieba_avatar_by_portrait($uid, $portrait, $bduss = '', $stoken = '')
+{
+
+    global $m;
+    if ($portrait === '') {
+        return false;
+    }
+    $p = sqladds($portrait);
+    $row = $m->once_fetch_array("SELECT `id` FROM `" . DB_PREFIX . "baiduid` WHERE `uid` = " . intval($uid) . " AND `portrait` = '{$p}' ORDER BY `id` DESC LIMIT 1");
+    if (empty($row['id'])) {
+        return false;
+    }
+    return sync_tieba_avatar($row['id'], $bduss, $stoken, $portrait);
+}
+
+/**
+ * 同步所有绑定账号的贴吧头像缓存
+ * @return array ok/fail
+ */
+function sync_all_tieba_avatars()
+{
+
+    global $m;
+    $ok = 0;
+    $fail = 0;
+    $q = $m->query("SELECT `id`,`uid`,`bduss`,`stoken`,`portrait` FROM `" . DB_PREFIX . "baiduid` ORDER BY `id` ASC");
+    while ($row = $m->fetch_array($q)) {
+        $portrait = $row['portrait'];
+        if ($portrait === '' && !empty($row['bduss'])) {
+            $info = getBaiduUserInfo($row['bduss']);
+            if (is_array($info) && !empty($info['portrait'])) {
+                $portrait = $info['portrait'];
+                $p = sqladds($portrait);
+                $m->query("UPDATE `" . DB_PREFIX . "baiduid` SET `portrait` = '{$p}' WHERE `id` = " . intval($row['id']));
+            }
+        }
+        if ($portrait !== '' && sync_tieba_avatar($row['id'], $row['bduss'], $row['stoken'], $portrait)) {
+            $ok++;
+        } else {
+            $fail++;
+        }
+    }
+    return array('ok' => $ok, 'fail' => $fail);
 }
 
 /**
@@ -177,18 +426,22 @@ function gravatar($email, $s = 140, $d = 'mm', $g = 'g', $site = 'secure')
  * http://en.gravatar.com/site/implement/images/
  * @return bool|string
  */
-function getGravatar($s = 140, $d = 'mm', $g = 'g', $site = 'secure')
+function getGravatar($s = 140, $d = '', $g = 'g', $site = 'secure')
 {
 
-    if (option::uget('face_img') == 1) {
-        if (option::uget('face_url') != '') {
-            return option::uget('face_url');
-        } else {
-            return 'https://himg.bdimg.com/sys/portrait/item/0';
+    // 三者互斥：自定义 URL > 贴吧头像 > Gravatar
+    $faceUrl = trim((string)option::uget('face_url'));
+    if ($faceUrl !== '') {
+        $path = parse_url($faceUrl, PHP_URL_PATH);
+        if (strpos((string)$path, '/source/') !== 0 || is_file(SYSTEM_ROOT . $path)) {
+            return $faceUrl;
         }
-    } else {
-        return gravatar(EMAIL, $s, $d, $g, $site);
     }
+    if (option::uget('face_img') == 1) {
+        $tieba = get_tieba_avatar_url();
+        return $tieba !== '' ? $tieba : '/source/img/default-avatar.png';
+    }
+    return gravatar(EMAIL, $s, $d, $g, $site);
 }
 
 /**

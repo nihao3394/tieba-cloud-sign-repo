@@ -11,7 +11,7 @@ doAction('index_1');
         <h3 class="panel-title">程序信息</h3>
   </div>
  <div class="panel-body">
-        <span id="avatar" style="float:right;"><img src="<?php echo getGravatar() ?>" alt="您的头像" title="您的头像" class="img-rounded" height='80px' width='80px' onerror="$('#avatar').html('无法加载头像');"></span>
+        <span id="avatar" style="float:right;"><img src="<?php echo getGravatar() ?>" alt="您的头像" title="您的头像" class="img-rounded" height='80px' width='80px' onerror="this.onerror=null;this.src='/source/img/default-avatar.png';"></span>
         <?php echo SYSTEM_FN ?> V<?php echo SYSTEM_VER;
         if (SYSTEM_REV != '') {
             echo '.' . SYSTEM_REV;

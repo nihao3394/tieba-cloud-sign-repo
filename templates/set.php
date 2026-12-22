@@ -19,7 +19,7 @@ function addset($name, $type, $x, $other = '', $text = '')
     }
     echo '<tr><td>' . $name . '</td><td><input type="' . $type . '" name="' . $x . '" value="' . $value . '" ' . $other . '>' . $text . '</td>';
 }
-?><form action="setting.php?mod=set" method="post">
+?><form action="setting.php?mod=set" method="post" enctype="multipart/form-data">
 <?php doAction('set_1'); ?>
 <div class="table-responsive">
 <table class="table table-hover">
@@ -31,18 +31,23 @@ function addset($name, $type, $x, $other = '', $text = '')
     </thead>
     <tbody>
         <?php doAction('set_3'); ?>
+        <?php
+        $faceUrlVal = (string)option::uget('face_url');
+        $faceImgVal = option::uget('face_img');
+        $faceCustom = trim($faceUrlVal) !== '';
+        ?>
         <tr>
-            <td>头像设置<br/>使用Gravatar头像或贴吧头像</td>
+            <td>头像设置<br/>使用Gravatar头像或贴吧头像<br/>自定义头像url：</td>
             <td>
-                <input type="radio" name="face_img" value="0" <?php if (option::uget('face_img') == '0') {
+                <input type="radio" name="face_img" value="0" <?php if (!$faceCustom && $faceImgVal != '1') {
                     echo 'checked';
                                                               } ?>> 使用Gravatar头像（推荐）<br/>
-                <input type="radio" name="face_img" value="1" <?php if (option::uget('face_img') == '1') {
+                <input type="radio" name="face_img" value="1" <?php if (!$faceCustom && $faceImgVal == '1') {
                     echo 'checked';
-                                                              } ?>> 使用贴吧头像 贴吧用户名：
-                <input type="text" name="face_baiduid" value="<?php if (option::uget('face_baiduid')) {
-                    echo option::uget('face_baiduid');
-                                                              } ?>" class="form-control" >
+                                                              } ?>> 使用贴吧头像<br/>
+                <input type="text" name="face_url" id="face_url_input" value="<?php echo htmlspecialchars($faceUrlVal, ENT_QUOTES, 'UTF-8'); ?>" placeholder="在此输入您自定义头像的url" class="form-control">
+                <small class="help-block">提示：三者只能生效一个；输入 URL 或选择文件会取消上方选项，必须为图片直链</small>
+                <input type="file" name="avatar_file" id="avatar_file_input" accept="image/*" class="form-control" style="margin-top:8px;">
             </td>
         </tr>
         <tr>
@@ -54,4 +59,36 @@ function addset($name, $type, $x, $other = '', $text = '')
         <?php doAction('set_2'); ?>
     </tbody>
 </table></div><input type="submit" class="btn btn-primary" value="提交更改">
+<script>
+(function () {
+    var radios = document.querySelectorAll('input[name="face_img"]');
+    var url = document.getElementById('face_url_input');
+    var file = document.getElementById('avatar_file_input');
+    function clearUrl() {
+        url.value = '';
+        if (file) {
+            file.value = '';
+        }
+    }
+    for (var i = 0; i < radios.length; i++) {
+        radios[i].addEventListener('change', clearUrl);
+    }
+    url.addEventListener('input', function () {
+        if (url.value.trim() !== '') {
+            for (var j = 0; j < radios.length; j++) {
+                radios[j].checked = false;
+            }
+        }
+    });
+    if (file) {
+        file.addEventListener('change', function () {
+            if (file.files && file.files.length) {
+                for (var k = 0; k < radios.length; k++) {
+                    radios[k].checked = false;
+                }
+            }
+        });
+    }
+})();
+</script>
 <br/><br/><?php echo SYSTEM_FN ?> V<?php echo SYSTEM_VER  . ' ' . SYSTEM_VER_NOTE ?> // 作者: <a href="https://kenvix.com" target="_blank">Kenvix</a>  &amp; <a href="http://www.mokeyjay.com/" target="_blank">mokeyjay</a> &amp;  <a href="http://fyy1999.lofter.com/" target="_blank">FYY</a>
