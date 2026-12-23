@@ -58,16 +58,24 @@ if (!empty($yr_reg)) { ?>
       <?php if (option::get('captcha')) : ?>
           <script>
               $(function(){
+                  function refreshCaptcha() {
+                      $('#captcha_input').attr({'disabled':'disabled', 'value':'刷新中…'});
+                      $('#captcha').attr('src', 'index.php?mod=captcha&t=' + Date.now());
+                  }
                   $('#captcha').on('load', function(){
                       $('#captcha_input').removeAttr('disabled').attr({'value':''});
-                  }).on('click', function(){
-                      $('#captcha_input').attr({'disabled':'disabled', 'value':'刷新中…'});
-                      $(this).attr('src', 'index.php?mod=captcha');
+                  }).on('click', refreshCaptcha);
+                  $('#captcha_refresh').on('click', function(e){
+                      e.preventDefault();
+                      refreshCaptcha();
                   });
               });
           </script>
           <br>
-          <img src="index.php?mod=captcha" alt="验证码" class="img-thumbnail" id="captcha" style="cursor: pointer; float: right; margin-left: 10px; margin-bottom: 10px;">
+          <div style="float: right; text-align: center; margin-left: 10px; margin-bottom: 10px;">
+              <img src="index.php?mod=captcha" alt="验证码" class="img-thumbnail" id="captcha" style="cursor: pointer; display: block; margin: 0 auto 2px;">
+              <a href="javascript:;" id="captcha_refresh" style="font-size: 12px;">看不清。点击此处换一张</a>
+          </div>
           <div class="input-group" style="margin-bottom: 5px">
               <span class="input-group-addon">验证码</span>
               <input type="text" class="form-control" name="captcha" id="captcha_input" required>

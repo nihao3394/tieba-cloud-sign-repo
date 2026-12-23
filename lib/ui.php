@@ -31,7 +31,7 @@ function loadhead($title = '')
     echo '<style type="text/css">body { font-family:"微软雅黑","Microsoft YaHei";background: #eee; }</style>';
     echo '<script type="text/javascript" src="source/js/js.js"></script>';
     echo '<link rel="stylesheet" href="source/css/ui.css">';
-    echo '<link rel="stylesheet" href="source/css/my.css">';
+    echo '<link rel="stylesheet" href="source/css/my.css?v=' . @filemtime(SYSTEM_ROOT . '/source/css/my.css') . '">';
     echo '<script type="text/javascript" src="source/js/my.js"></script>';
     echo '<meta name="keywords" content="' . option::get('system_keywords') . '" />';
     echo '<meta name="description" content="' . option::get('system_description') . '" />';
