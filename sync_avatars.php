@@ -5,6 +5,11 @@
  * 用法：php84 /var/www/sync_avatars.php
  */
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 define('SYSTEM_NO_CHECK_LOGIN', true);
 define('SYSTEM_NO_PLUGIN', true);
 require dirname(__FILE__) . '/init.php';
