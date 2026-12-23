@@ -73,6 +73,7 @@ global $i;
           <?php
       } ?>
     <ul class="nav navbar-nav">
+      <li><a href="javascript:;" id="theme-toggle" title="切换明暗主题"><span class="glyphicon glyphicon-adjust"></span> <span id="theme-toggle-text">暗色</span></a></li>
       <li class="dropdown" class="active">
         <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span class="glyphicon glyphicon-book"></span> 关于 <b class="caret"></b></a>
         <ul class="dropdown-menu">

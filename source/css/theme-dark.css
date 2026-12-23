@@ -1,0 +1,457 @@
+/* 暗色主题覆盖（阶段 1：主站外壳与常用组件） */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --tc-bg: #161b22;
+    --tc-bg-soft: #1b222b;
+    --tc-panel: #1f2630;
+    --tc-panel-head: #21262d;
+    --tc-border: #30363d;
+    --tc-text: #d7dde5;
+    --tc-muted: #8b98a5;
+    --tc-link: #58a6ff;
+    --tc-link-hover: #79c0ff;
+    --tc-input: #0d1117;
+    --tc-nav: #12171d;
+}
+
+html[data-theme="dark"] body {
+    background: var(--tc-bg);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] a,
+html[data-theme="dark"] .btn-link {
+    color: var(--tc-link);
+}
+
+html[data-theme="dark"] a:hover,
+html[data-theme="dark"] a:focus,
+html[data-theme="dark"] .btn-link:hover,
+html[data-theme="dark"] .btn-link:focus {
+    color: var(--tc-link-hover);
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6,
+html[data-theme="dark"] .h1,
+html[data-theme="dark"] .h2,
+html[data-theme="dark"] .h3,
+html[data-theme="dark"] .h4,
+html[data-theme="dark"] .h5,
+html[data-theme="dark"] .h6,
+html[data-theme="dark"] legend {
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] hr {
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .help-block {
+    color: var(--tc-muted);
+}
+
+/* 导航栏 */
+html[data-theme="dark"] .navbar-default {
+    background: var(--tc-nav);
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-brand,
+html[data-theme="dark"] .navbar-default .navbar-nav > li > a,
+html[data-theme="dark"] .navbar-default .navbar-text {
+    color: #c9d1d9;
+}
+
+html[data-theme="dark"] .navbar-default .navbar-nav > li > a:hover,
+html[data-theme="dark"] .navbar-default .navbar-nav > li > a:focus,
+html[data-theme="dark"] .navbar-default .navbar-brand:hover,
+html[data-theme="dark"] .navbar-default .navbar-brand:focus {
+    background: var(--tc-panel);
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .navbar-default .navbar-nav > .open > a,
+html[data-theme="dark"] .navbar-default .navbar-nav > .open > a:hover,
+html[data-theme="dark"] .navbar-default .navbar-nav > .open > a:focus,
+html[data-theme="dark"] .navbar-default .navbar-nav > .active > a,
+html[data-theme="dark"] .navbar-default .navbar-nav > .active > a:hover,
+html[data-theme="dark"] .navbar-default .navbar-nav > .active > a:focus {
+    background: var(--tc-panel);
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .navbar-default .navbar-toggle {
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-toggle:hover,
+html[data-theme="dark"] .navbar-default .navbar-toggle:focus {
+    background: var(--tc-panel);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-toggle .icon-bar {
+    background: #c9d1d9;
+}
+
+html[data-theme="dark"] .navbar-default .navbar-collapse,
+html[data-theme="dark"] .navbar-default .navbar-form {
+    border-color: var(--tc-border);
+}
+
+/* 下拉菜单 */
+html[data-theme="dark"] .dropdown-menu {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .6);
+}
+
+html[data-theme="dark"] .dropdown-menu > li > a {
+    color: #c9d1d9;
+}
+
+html[data-theme="dark"] .dropdown-menu > li > a:hover,
+html[data-theme="dark"] .dropdown-menu > li > a:focus {
+    background: var(--tc-border);
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .dropdown-menu .divider {
+    background: var(--tc-border);
+}
+
+/* 侧边栏 */
+html[data-theme="dark"] .bs-sidebar {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .bs-sidenav > li > a,
+html[data-theme="dark"] .container .nav > li > a {
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .bs-sidenav > li > a:hover,
+html[data-theme="dark"] .container .nav > li > a:hover {
+    background: var(--tc-panel-head);
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .container .nav > .active > a,
+html[data-theme="dark"] .container .nav > .active:hover > a,
+html[data-theme="dark"] .container .nav > .active:focus > a {
+    color: #a78bfa;
+    border-left-color: #a78bfa;
+    background: transparent;
+}
+
+/* 面板 */
+html[data-theme="dark"] .panel {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .panel-default > .panel-heading {
+    background: var(--tc-panel-head);
+    border-color: var(--tc-border);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .panel-body {
+    background: var(--tc-panel);
+}
+
+html[data-theme="dark"] .panel-footer {
+    background: var(--tc-panel-head);
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .panel-primary {
+    border-color: #1f6feb;
+}
+
+html[data-theme="dark"] .panel-primary > .panel-heading {
+    background: #1f6feb;
+    border-color: #1f6feb;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .panel-success > .panel-heading {
+    background: #1a7f37;
+    border-color: #1a7f37;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .panel-warning > .panel-heading {
+    background: #9e6a03;
+    border-color: #9e6a03;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .panel-danger > .panel-heading {
+    background: #b62324;
+    border-color: #b62324;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .panel-info > .panel-heading {
+    background: #0d419d;
+    border-color: #0d419d;
+    color: #ffffff;
+}
+
+/* 表格 */
+html[data-theme="dark"] .table {
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .table > thead > tr > th,
+html[data-theme="dark"] .table > tbody > tr > th,
+html[data-theme="dark"] .table > tfoot > tr > th,
+html[data-theme="dark"] .table > thead > tr > td,
+html[data-theme="dark"] .table > tbody > tr > td,
+html[data-theme="dark"] .table > tfoot > tr > td {
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .table > thead > tr > th {
+    background: var(--tc-panel-head);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) {
+    background: var(--tc-bg-soft);
+}
+
+html[data-theme="dark"] .table-hover > tbody > tr:hover {
+    background: #26303b;
+}
+
+html[data-theme="dark"] .table-bordered {
+    border-color: var(--tc-border);
+}
+
+/* 表单 */
+html[data-theme="dark"] .form-control {
+    background: var(--tc-input);
+    border-color: var(--tc-border);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .form-control:focus {
+    border-color: var(--tc-link);
+    box-shadow: 0 0 0 .15rem rgba(88, 166, 255, .25);
+}
+
+html[data-theme="dark"] .form-control[disabled],
+html[data-theme="dark"] .form-control[readonly],
+html[data-theme="dark"] fieldset[disabled] .form-control {
+    background: #161b22;
+    color: var(--tc-muted);
+}
+
+html[data-theme="dark"] .input-group-addon {
+    background: var(--tc-panel-head);
+    border-color: var(--tc-border);
+    color: var(--tc-muted);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #6e7681;
+}
+
+html[data-theme="dark"] .checkbox label,
+html[data-theme="dark"] .radio label,
+html[data-theme="dark"] .control-label {
+    color: var(--tc-text);
+}
+
+/* 按钮 */
+html[data-theme="dark"] .btn-default {
+    background: var(--tc-panel-head);
+    border-color: var(--tc-border);
+    color: #c9d1d9;
+}
+
+html[data-theme="dark"] .btn-default:hover,
+html[data-theme="dark"] .btn-default:focus {
+    background: var(--tc-border);
+    border-color: #484f58;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .btn-primary {
+    background: #1f6feb;
+    border-color: #1f6feb;
+}
+
+html[data-theme="dark"] .btn-success {
+    background: #238636;
+    border-color: #238636;
+}
+
+html[data-theme="dark"] .btn-danger {
+    background: #da3633;
+    border-color: #da3633;
+}
+
+html[data-theme="dark"] .btn-warning {
+    background: #9e6a03;
+    border-color: #9e6a03;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .btn-info {
+    background: #1f6feb;
+    border-color: #1f6feb;
+}
+
+/* 提示框 */
+html[data-theme="dark"] .alert-success {
+    background: #12351f;
+    border-color: #1f6f36;
+    color: #7ee787;
+}
+
+html[data-theme="dark"] .alert-danger {
+    background: #3d1418;
+    border-color: #6e222a;
+    color: #ff7b72;
+}
+
+html[data-theme="dark"] .alert-warning {
+    background: #3a2d0b;
+    border-color: #6b5310;
+    color: #e3b341;
+}
+
+html[data-theme="dark"] .alert-info {
+    background: #0d2d4d;
+    border-color: #1f4b78;
+    color: #79c0ff;
+}
+
+/* 标签、徽章、分页、面包屑 */
+html[data-theme="dark"] .label-default {
+    background: var(--tc-border);
+}
+
+html[data-theme="dark"] .badge {
+    background: var(--tc-border);
+}
+
+html[data-theme="dark"] .pagination > li > a,
+html[data-theme="dark"] .pagination > li > span {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+    color: var(--tc-link);
+}
+
+html[data-theme="dark"] .pagination > .active > a,
+html[data-theme="dark"] .pagination > .active > span {
+    background: #1f6feb;
+    border-color: #1f6feb;
+}
+
+html[data-theme="dark"] .breadcrumb {
+    background: var(--tc-bg-soft);
+}
+
+/* 列表组、well、代码 */
+html[data-theme="dark"] .list-group-item {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .well {
+    background: var(--tc-bg-soft);
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] pre,
+html[data-theme="dark"] code {
+    background: var(--tc-input);
+    border-color: var(--tc-border);
+    color: #e6edf3;
+}
+
+/* 弹窗、提示 */
+html[data-theme="dark"] .modal-content {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer {
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .close {
+    color: var(--tc-text);
+    text-shadow: none;
+    opacity: .8;
+}
+
+html[data-theme="dark"] .popover {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .popover-title {
+    background: var(--tc-panel-head);
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .tooltip-inner {
+    background: #000000;
+}
+
+/* 其它常用元素 */
+html[data-theme="dark"] .img-thumbnail {
+    background: var(--tc-panel-head);
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .progress {
+    background: var(--tc-panel-head);
+}
+
+html[data-theme="dark"] .page-header {
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .nav-tabs {
+    border-color: var(--tc-border);
+}
+
+html[data-theme="dark"] .nav-tabs > li > a {
+    color: var(--tc-muted);
+}
+
+html[data-theme="dark"] .nav-tabs > li > a:hover {
+    background: var(--tc-panel-head);
+    border-color: var(--tc-border);
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .nav-tabs > li.active > a,
+html[data-theme="dark"] .nav-tabs > li.active > a:hover,
+html[data-theme="dark"] .nav-tabs > li.active > a:focus {
+    background: var(--tc-panel);
+    border-color: var(--tc-border);
+    border-bottom-color: transparent;
+    color: var(--tc-text);
+}
+
+html[data-theme="dark"] .nav-pills > li.active > a {
+    background: #1f6feb;
+}

@@ -17,6 +17,7 @@ function loadhead($title = '')
     $title = empty($title) ? strip_tags(SYSTEM_NAME) : $title . ' - ' . strip_tags(SYSTEM_NAME);
     doAction('top');
     echo '<!DOCTYPE html><html><head>';
+    echo '<script>(function(){try{var t=localStorage.getItem("tc_theme");if(!t){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>';
     echo '<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />';
     echo '<meta http-equiv="charset" content="utf-8">';
     echo '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
@@ -36,6 +37,8 @@ function loadhead($title = '')
     echo '<meta name="keywords" content="' . option::get('system_keywords') . '" />';
     echo '<meta name="description" content="' . option::get('system_description') . '" />';
     doAction('header');
+    echo '<link rel="stylesheet" href="source/css/theme-dark.css?v=' . @filemtime(SYSTEM_ROOT . '/source/css/theme-dark.css') . '">';
+    echo '<script type="text/javascript" src="source/js/theme.js?v=' . @filemtime(SYSTEM_ROOT . '/source/js/theme.js') . '"></script>';
     echo '</head><body>';
     template('navi');
     doAction('body');
